@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimpleKit | بسيط — Smart Offline Tools</title>
+  <meta name="description" content="SimpleKit builds standalone, offline-first interactive web micro-tools for personal budgeting and everyday organization. One-time purchase, zero subscriptions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --navy-2: #1E293B;
+      --navy-3: #334155;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --white: #FFFFFF;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      --font-ar-h: "Cairo", system-ui, -apple-system, sans-serif;
+      --font-ar-b: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      --font-en: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ar-b);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[dir="ltr"] body { font-family: var(--font-en); }
+    h1, h2, h3, h4 {
+      font-family: var(--font-ar-h);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] h4 {
+      font-family: var(--font-en);
+      letter-spacing: -0.025em;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(1140px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--white);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .brand svg { width: 34px; height: 24px; flex-shrink: 0; }
+    .brand-divider { color: rgba(255, 255, 255, 0.25); font-weight: 400; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .nav-links a:hover { color: var(--emerald); }
+    .lang-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: var(--font-en);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--emerald);
+      color: var(--navy);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background-color: var(--navy);
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      color: var(--white);
+      padding: 76px 0 84px;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--emerald);
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    .hero h1 span { color: var(--emerald); }
+    .hero p.lead {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.06rem;
+      margin-bottom: 28px;
+      max-width: 580px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      border: 0;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--emerald);
+      color: var(--navy);
+    }
+    .btn-primary:hover { background: #34D399; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-outline:hover { border-color: var(--emerald); color: #A7F3D0; }
+    .btn-dark {
+      background: var(--navy);
+      color: var(--white);
+    }
+    .btn-dark:hover { background: var(--navy-2); }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.86rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .trust-check {
+      color: var(--emerald);
+      font-weight: 800;
+    }
+
+    /* Interactive Demo Card */
+    .demo-card {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    }
+    .demo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .demo-title { font-size: 0.92rem; font-weight: 700; color: var(--white); }
+    .demo-badge {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6EE7B7;
+      font-weight: 600;
+    }
+    .cur-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .cur-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--font-en);
+      cursor: pointer;
+    }
+    .cur-btn.active {
+      background: var(--white);
+      color: var(--navy);
+      border-color: var(--white);
+    }
+    .rate-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .rate-btn {
+      background: transparent;
+      border: 0;
+      color: rgba(255, 255, 255, 0.72);
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .rate-btn.active {
+      background: var(--emerald);
+      color: var(--navy);
+    }
+    .balance-box {
+      background: linear-gradient(135deg, #0F172A, #162441);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .balance-label { font-size: 0.8rem; color: rgba(255, 255, 255, 0.68); }
+    .balance-val {
+      font-family: var(--font-en);
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--white);
+      margin: 4px 0;
+      direction: ltr;
+      text-align: start;
+    }
+    .balance-rate {
+      font-size: 0.76rem;
+      color: #6EE7B7;
+      font-family: var(--font-en);
+      direction: ltr;
+      text-align: start;
+    }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mini-stat {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .mini-label { font-size: 0.72rem; color: rgba(255, 255, 255, 0.65); }
+    .mini-num {
+      font-family: var(--font-en);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 2px;
+      direction: ltr;
+      text-align: start;
+    }
+    .mini-num.pos { color: #34D399; }
+    .mini-num.exp { color: #FCA5A5; }
+    .mini-num.rem { color: #93C5FD; }
+    .demo-note {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.52);
+      text-align: center;
+    }
+
+    /* Sections */
+    section.block { padding: 72px 0; }
+    section.block.alt { background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sec-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 44px;
+    }
+    .sec-kicker {
+      color: var(--emerald-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .sec-head p { color: var(--muted); font-size: 0.98rem; }
+
+    /* Features */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .feat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .feat-card h3 { font-size: 1.06rem; margin-bottom: 8px; }
+    .feat-card p { font-size: 0.91rem; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-wrap {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .price-card {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 22px;
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .price-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 12px 0 8px;
+      direction: ltr;
+      justify-content: flex-start;
+    }
+    .price-now {
+      font-family: var(--font-en);
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+    .price-old {
+      font-family: var(--font-en);
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.45);
+      text-decoration: line-through;
+    }
+    .price-sub {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+    .check-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 26px;
+      font-size: 0.94rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .check-list li::before {
+      content: "✓";
+      color: var(--emerald);
+      font-weight: 800;
+      margin-inline-end: 9px;
+    }
+    .side-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .side-card h3 { font-size: 1.25rem; margin-bottom: 10px; }
+    .side-card p { color: var(--muted); font-size: 0.94rem; margin-bottom: 18px; }
+    .pkg-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      font-size: 0.9rem;
+      color: var(--navy-2);
+      margin-bottom: 22px;
+    }
+    .pkg-list li::before {
+      content: "•";
+      color: var(--emerald-dark);
+      font-weight: 800;
+      margin-inline-end: 8px;
+    }
+
+    /* Policies (All visible for compliance review) */
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .policy-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+    .policy-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .policy-accent {
+      width: 6px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--emerald);
+      display: inline-block;
+    }
+    .policy-card p, .policy-card li {
+      font-size: 0.9rem;
+      color: var(--navy-3);
+      margin-bottom: 8px;
+    }
+    .policy-card ul {
+      padding-inline-start: 18px;
+      margin-top: 6px;
+    }
+    .email-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+      font-family: var(--font-en);
+      font-weight: 600;
+      font-size: 0.92rem;
+      direction: ltr;
+    }
+    .copy-btn {
+      background: var(--navy);
+      color: var(--white);
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--emerald-dark); }
+
+    /* Footer */
+    footer {
+      background: var(--navy);
+      color: rgba(255, 255, 255, 0.74);
+      padding: 36px 0;
+      font-size: 0.88rem;
+    }
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .foot-links a:hover { color: var(--emerald); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--navy);
+      color: var(--white);
+      border: 1px solid var(--emerald);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.25s;
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .pricing-wrap { grid-template-columns: 1fr; }
+      .feat-grid { grid-template-columns: repeat(2, 1fr); }
+      .policy-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .feat-grid { grid-template-columns: 1fr; }
+      .mini-grid { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 58px; }
+      .price-card, .side-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="SimpleKit">
+        <svg viewBox="0 0 64 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="4" width="32" height="12" rx="2" fill="#FFFFFF"/>
+          <rect x="40" y="4" width="22" height="12" rx="6" fill="#10B981"/>
+          <rect x="18" y="24" width="44" height="12" rx="2" fill="#FFFFFF"/>
+        </svg>
+        <span>بسيط</span>
+        <span class="brand-divider">|</span>
+        <span style="font-family:var(--font-en);">SimpleKit</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features" data-i18n="navFeatures">المميزات</a>
+        <a href="#pricing" data-i18n="navPricing">السعر</a>
+        <a href="#policies" data-i18n="navPolicies">السياسات</a>
+        <a href="#contact" data-i18n="navContact">التواصل</a>
+      </nav>
+
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="ar">AR</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fr">FR</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero + Live Demo -->
+  <main id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span data-i18n="eyebrow">أدوات ويب تفاعلية مستقلة • دفعة واحدة مدى الحياة</span>
+        </div>
+        <h1 data-i18n="heroTitle">إدارة مالك ومشروعك <span>بدون اشتراك شهري</span> وبدون إنترنت</h1>
+        <p class="lead" data-i18n="heroLead">
+          تطوّر بسيط | SimpleKit أدوات ويب ذكية في ملف واحد مستقل (HTML/JS) تعمل محلياً على جهازك لخصوصية كاملة. ابدأ الآن بأداة ميزانية المغترب متعددة العملات مع أكثر من 160 عملة ومحرك الصرف المزدوج.
+        </p>
+        <div class="cta-row">
+          <button class="btn btn-primary" id="heroBuyBtn" data-i18n="heroCtaPrimary">احصل على الأداة — 15$ فقط</button>
+          <a href="#policies" class="btn btn-outline" data-i18n="heroCtaSecondary">السياسات والضمان</a>
+        </div>
+        <div class="trust-row">
+          <div class="trust-item"><span class="trust-check">✓</span><span data-i18n="trust1">تعمل 100% بدون إنترنت</span></div>
+          <div class="trust-item"><span class="trust-check">✓</span><span data-i18n="trust2">لا ترتبط بحسابك البنكي</span></div>
+          <div class="trust-item"><span class="trust-check">✓</span><span data-i18n="trust3">عربي • إنجليزي • فرنسي</span></div>
+        </div>
+      </div>
+
+      <!-- Live Interactive Simulator -->
+      <aside class="demo-card" aria-label="Interactive Preview">
+        <div class="demo-head">
+          <div class="demo-title" data-i18n="demoTitle">معاينة تفاعلية حية — أداة ميزانية المغترب</div>
+          <span class="demo-badge" data-i18n="demoBadge">تجريبي</span>
+        </div>
+
+        <div class="cur-pills" role="group" aria-label="Currency">
+          <button class="cur-btn active" data-cur="USD">USD</button>
+          <button class="cur-btn" data-cur="TRY">TRY</button>
+          <button class="cur-btn" data-cur="SAR">SAR</button>
+          <button class="cur-btn" data-cur="EUR">EUR</button>
+          <button class="cur-btn" data-cur="EGP">EGP</button>
+        </div>
+
+        <div class="rate-toggle" role="group" aria-label="Exchange Rate Mode">
+          <button class="rate-btn active" data-mode="official" data-i18n="modeOfficial">السعر الرسمي</button>
+          <button class="rate-btn" data-mode="local" data-i18n="modeLocal">السعر المحلي (السوق)</button>
+        </div>
+
+        <div class="balance-box">
+          <div class="balance-label" data-i18n="balLabel">صافي الرصيد التقديري (مثال)</div>
+          <div class="balance-val" id="demoBalance">$1,100.00</div>
+          <div class="balance-rate" id="demoRate">1 USD = 1.00 USD (Official)</div>
+        </div>
+
+        <div class="mini-grid">
+          <div class="mini-stat">
+            <div class="mini-label" data-i18n="statInc">الدخل</div>
+            <div class="mini-num pos" id="demoIncome">$3,200</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-label" data-i18n="statExp">المصاريف</div>
+            <div class="mini-num exp" id="demoExpense">$1,450</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-label" data-i18n="statRem">تحويل للأهل</div>
+            <div class="mini-num rem" id="demoRemit">$650</div>
+          </div>
+        </div>
+        <div class="demo-note" data-i18n="demoNote">أرقام وأسعار صرف توضيحية للتجربة فقط • النسخة الكاملة تدعم أكثر من 160 عملة</div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Features -->
+  <section id="features" class="block">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker" data-i18n="featKicker">لماذا يختارنا المغتربون وأصحاب المشاريع</div>
+        <h2 data-i18n="featHeading">كل ما تحتاجه لتنظيم ميزانيتك بدقة وخصوصية تامة</h2>
+        <p data-i18n="featSub">بُنيت أداة SimpleKit لتغنيك عن جداول إكسل المعقّدة والتطبيقات التي تفرض اشتراكات شهرية وترفع بياناتك للسحابة.</p>
+      </div>
+
+      <div class="feat-grid">
+        <article class="feat-card">
+          <div class="feat-icon">⇄</div>
+          <h3 data-i18n="f1Title">160+ عملة عالمية</h3>
+          <p data-i18n="f1Desc">بحث فوري بالاسم أو الرمز مع دعم دقة الكسور العشرية الصحيحة وتحديث اختياري للأسعار عند الاتصال بالإنترنت.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">≡</div>
+          <h3 data-i18n="f2Title">محرك السعر المزدوج</h3>
+          <p data-i18n="f2Desc">بدّل لحظياً بين السعر الرسمي والسعر المحلي (سوق الصرف) في بلد إقامتك مع حساب فرق القيمة تلقائياً.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">⚡</div>
+          <h3 data-i18n="f3Title">تعمل بدون إنترنت</h3>
+          <p data-i18n="f3Desc">ملف ويب واحد خفيف يفتح مباشرة على الهاتف أو الكمبيوتر بدون تسجيل حساب أو اشتراك أو اعتماد على خادم.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">✓</div>
+          <h3 data-i18n="f4Title">خصوصية محلية كاملة</h3>
+          <p data-i18n="f4Desc">تُحفظ جميع بياناتك محلياً داخل متصفحك عبر LocalStorage فقط؛ لا نصل إلى حساباتك البنكية ولا نجمع بياناتك.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">↗</div>
+          <h3 data-i18n="f5Title">تحويلات الأهل والتقارير</h3>
+          <p data-i18n="f5Desc">سجّل رسوم التحويل وقنوات الإرسال، وتابع الالتزامات الشهرية والأهداف مع تثبيت سعر الصرف التاريخي لكل عملية.</p>
+        </article>
+        <article class="feat-card">
+          <div class="feat-icon">↓</div>
+          <h3 data-i18n="f6Title">نسخ احتياطي وتصدير</h3>
+          <p data-i18n="f6Desc">صدّر بياناتك بصيغة JSON للنسخ الاحتياطي أو CSV لبرامج الجداول، واطبع تقريراً شهرياً أنيقاً بصيغة PDF.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="block alt">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker" data-i18n="priceKicker">تسعير واضح وبسيط</div>
+        <h2 data-i18n="priceHeading">ادفع مرة واحدة، وامتلك الأداة مدى الحياة</h2>
+        <p data-i18n="priceSub">لا رسوم شهرية، لا تجديد تلقائي، وتسليم فوري للتحميل مباشرة بعد إتمام الطلب.</p>
+      </div>
+
+      <div class="pricing-wrap">
+        <div class="price-card">
+          <span class="price-tag" data-i18n="priceBadge">عرض الإطلاق — ترخيص مدى الحياة</span>
+          <h3 data-i18n="prodName">أداة ميزانية المغترب متعددة العملات (الإصدار 5)</h3>
+          <div class="price-row">
+            <span class="price-now">$15</span>
+            <span class="price-old">$25</span>
+          </div>
+          <div class="price-sub" data-i18n="priceSubNote">دفعة واحدة فقط • قد تُطبق ضرائب القيمة المضافة حسب بلد المشتري عند الدفع</div>
+          <ul class="check-list">
+            <li data-i18n="inc1">ملف الأداة المستقل الكامل (simplekit-expat-budget.html)</li>
+            <li data-i18n="inc2">أكثر من 160 عملة عالمية + محرك السعر الرسمي والمحلي</li>
+            <li data-i18n="inc3">واجهة ثلاثية اللغات: العربية والإنجليزية والفرنسية</li>
+            <li data-i18n="inc4">دليل بدء سريع ثنائي اللغة (Quick-Start Guide)</li>
+            <li data-i18n="inc5">دعم فني عبر البريد الإلكتروني لضمان التشغيل السلس</li>
+          </ul>
+          <button class="btn btn-primary" id="priceBuyBtn" data-i18n="priceCta">اطلب نسختك الآن</button>
+        </div>
+
+        <aside class="side-card">
+          <div>
+            <h3 data-i18n="customTitle">تخصيص أداة لمشروعك؟</h3>
+            <p data-i18n="customDesc">نبني ونخصّص أدوات ويب مستقلة للمشاريع الصغيرة والعيادات والمتاجر لتنظيم الإيرادات والمصروفات وتوزيع نسب الشركاء باسم علامتك التجارية.</p>
+            <ul class="pkg-list">
+              <li data-i18n="custom1">تخصيص الشعار والألوان واللغات حسب مشروعك</li>
+              <li data-i18n="custom2">حسابات تلقائية ومؤشرات أداء واضحة</li>
+              <li data-i18n="custom3">ملف مستقل يعمل بدون إنترنت وبلا اشتراكات</li>
+            </ul>
+          </div>
+          <a href="#contact" class="btn btn-dark" data-i18n="customBtn">تواصل معنا لطلب عرض سعر</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Policies (Visible for Polar.sh verification) -->
+  <section id="policies" class="block">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker" data-i18n="polKicker">الشفافية والسياسات الرسمية</div>
+        <h2 data-i18n="polHeading">سياسات الاستخدام، الخصوصية، الاسترداد والتواصل</h2>
+        <p data-i18n="polSub">كل المعلومات القانونية والتنظيمية واضحة في مكان واحد لخدمة العملاء ومراجعي بوابات الدفع.</p>
+      </div>
+
+      <div class="policy-grid">
+        <!-- Privacy -->
+        <article class="policy-card" id="privacy">
+          <h3><span class="policy-accent"></span><span data-i18n="privTitle">سياسة الخصوصية</span></h3>
+          <p data-i18n="privP1">تم تصميم أدوات SimpleKit لتعمل محلياً بالكامل داخل متصفح المستخدم باستخدام مساحة التخزين المحلية (LocalStorage). جميع الأرقام والميزانيات التي تُدخلها تبقى على جهازك فقط ولا يتم إرسالها إلى أي خادم خاص بنا.</p>
+          <ul>
+            <li data-i18n="privL1">لا نطلب الوصول إلى الحسابات البنكية ولا نخزن بيانات البطاقات الائتمانية.</li>
+            <li data-i18n="privL2">تحديث أسعار الصرف اختياري تماماً ولا يعمل إلا عند طلب المستخدم أثناء اتصاله بالإنترنت.</li>
+            <li data-i18n="privL3">لا نستخدم ملفات تعريف ارتباط للتتبع الإعلاني على هذه الصفحة، ولا نبيع بيانات العملاء لأي طرف ثالث.</li>
+          </ul>
+        </article>
+
+        <!-- Terms -->
+        <article class="policy-card" id="terms">
+          <h3><span class="policy-accent"></span><span data-i18n="termsTitle">شروط الاستخدام</span></h3>
+          <p data-i18n="termsP1">بشرائك أي منتج من SimpleKit تحصل على ترخيص استخدام شخصي دائم غير قابل لإعادة البيع أو إعادة التوزيع أو النشر العام كمنتج منافس.</p>
+          <ul>
+            <li data-i18n="termsL1">الأداة مخصصة للتنظيم الشخصي وإدارة الميزانيات، ولا تُعد استشارة مالية أو استثمارية أو ضريبية أو محاسبية قانونية.</li>
+            <li data-i18n="termsL2">يتحمل المستخدم مسؤولية حفظ نسخ احتياطية دورية من بياناته باستخدام ميزة التصدير (JSON / CSV).</li>
+            <li data-i18n="termsL3">يُسمح باستخدام النسخة على أجهزتك الشخصية (الهاتف والكمبيوتر) بدون قيود اشتراك.</li>
+          </ul>
+        </article>
+
+        <!-- Refund -->
+        <article class="policy-card" id="refund">
+          <h3><span class="policy-accent"></span><span data-i18n="refTitle">سياسة الاسترداد</span></h3>
+          <p data-i18n="refP1">نلتزم بتقديم تجربة رقمية موثوقة وواضحة. نظراً لطبيعة المنتجات الرقمية القابلة للتحميل الفوري، نمنحك ضمان استرداد خلال 14 يوماً من تاريخ الشراء في حال واجهت خللاً تقنياً يمنع تشغيل الأداة على جهازك ولم نتمكن من حله عبر الدعم الفني.</p>
+          <ul>
+            <li data-i18n="refL1">لطلب الدعم أو الاسترداد، راسلنا على البريد الرسمي أدناه مرفقاً برقم الطلب ووصف المشكلة.</li>
+            <li data-i18n="refL2">لا يشمل الاسترداد حالات سوء الاستخدام أو طلب إعادة التوزيع، وتتم مراجعة كل طلب بعدل وسرعة.</li>
+          </ul>
+        </article>
+
+        <!-- Contact -->
+        <article class="policy-card" id="contact">
+          <h3><span class="policy-accent"></span><span data-i18n="contTitle">الدعم الفني والتواصل</span></h3>
+          <p data-i18n="contP1">فريق SimpleKit متاح لمساعدتك في التشغيل، أو الاستفسار عن التراخيص، أو طلب أداة مخصصة لمشروعك. عادةً نرد خلال 24–48 ساعة عمل.</p>
+          <div class="email-pill">
+            <span id="emailText">simplekittools@gmail.com</span>
+            <button class="copy-btn" id="copyEmailBtn" data-i18n="copyBtn">نسخ البريد</button>
+          </div>
+          <div style="margin-top:8px;">
+            <a class="btn btn-dark" id="mailtoBtn" href="mailto:simplekittools@gmail.com?subject=SimpleKit%20Inquiry" data-i18n="sendEmailBtn">إرسال رسالة إلكترونية</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container foot-inner">
+      <div>© 2026 <strong>بسيط | SimpleKit</strong> — <span data-i18n="footNote">أدوات ويب تفاعلية مستقلة بدون اشتراك</span></div>
+      <div class="foot-links">
+        <a href="#privacy" data-i18n="privTitle">سياسة الخصوصية</a>
+        <a href="#terms" data-i18n="termsTitle">شروط الاستخدام</a>
+        <a href="#refund" data-i18n="refTitle">سياسة الاسترداد</a>
+        <a href="mailto:simplekittools@gmail.com">simplekittools@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // === إعدادات المشروع — البريد مدمج وجاهز للرفع مباشرة ===
+    const SITE_CONFIG = {
+      email: "simplekittools@gmail.com",
+      // عند صدور رابط الدفع النهائي من Polar.sh، ألصقه هنا بين علامتي التنصيص:
+      checkoutUrl: "",
+      facebookUrl: ""
+    };
+
+    const DEMO_RATES = {
+      official: { USD: 1, TRY: 35.0, SAR: 3.75, EUR: 0.92, EGP: 50.0 },
+      local:    { USD: 1, TRY: 36.2, SAR: 3.76, EUR: 0.93, EGP: 51.8 }
+    };
+    const DEMO_BASE = { income: 3200, expense: 1450, remit: 650, balance: 1100 };
+    const SYMBOLS = { USD: "$", TRY: "₺", SAR: "SAR ", EUR: "€", EGP: "EGP " };
+
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        navFeatures: "المميزات",
+        navPricing: "السعر",
+        navPolicies: "السياسات",
+        navContact: "التواصل",
+        eyebrow: "أدوات ويب تفاعلية مستقلة • دفعة واحدة مدى الحياة",
+        heroTitle: "إدارة مالك ومشروعك <span>بدون اشتراك شهري</span> وبدون إنترنت",
+        heroLead: "تطوّر بسيط | SimpleKit أدوات ويب ذكية في ملف واحد مستقل (HTML/JS) تعمل محلياً على جهازك لخصوصية كاملة. ابدأ الآن بأداة ميزانية المغترب متعددة العملات مع أكثر من 160 عملة ومحرك الصرف المزدوج.",
+        heroCtaPrimary: "احصل على الأداة — 15$ فقط",
+        heroCtaSecondary: "السياسات والضمان",
+        trust1: "تعمل 100% بدون إنترنت",
+        trust2: "لا ترتبط بحسابك البنكي",
+        trust3: "عربي • إنجليزي • فرنسي",
+        demoTitle: "معاينة تفاعلية حية — أداة ميزانية المغترب",
+        demoBadge: "تجريبي",
+        modeOfficial: "السعر الرسمي",
+        modeLocal: "السعر المحلي (السوق)",
+        balLabel: "صافي الرصيد التقديري (مثال)",
+        statInc: "الدخل",
+        statExp: "المصاريف",
+        statRem: "تحويل للأهل",
+        demoNote: "أرقام وأسعار صرف توضيحية للتجربة فقط • النسخة الكاملة تدعم أكثر من 160 عملة",
+        featKicker: "لماذا يختارنا المغتربون وأصحاب المشاريع",
+        featHeading: "كل ما تحتاجه لتنظيم ميزانيتك بدقة وخصوصية تامة",
+        featSub: "بُنيت أداة SimpleKit لتغنيك عن جداول إكسل المعقّدة والتطبيقات التي تفرض اشتراكات شهرية وترفع بياناتك للسحابة.",
+        f1Title: "160+ عملة عالمية",
+        f1Desc: "بحث فوري بالاسم أو الرمز مع دعم دقة الكسور العشرية الصحيحة وتحديث اختياري للأسعار عند الاتصال بالإنترنت.",
+        f2Title: "محرك السعر المزدوج",
+        f2Desc: "بدّل لحظياً بين السعر الرسمي والسعر المحلي (سوق الصرف) في بلد إقامتك مع حساب فرق القيمة تلقائياً.",
+        f3Title: "تعمل بدون إنترنت",
+        f3Desc: "ملف ويب واحد خفيف يفتح مباشرة على الهاتف أو الكمبيوتر بدون تسجيل حساب أو اشتراك أو اعتماد على خادم.",
+        f4Title: "خصوصية محلية كاملة",
+        f4Desc: "تُحفظ جميع بياناتك محلياً داخل متصفحك عبر LocalStorage فقط؛ لا نصل إلى حساباتك البنكية ولا نجمع بياناتك.",
+        f5Title: "تحويلات الأهل والتقارير",
+        f5Desc: "سجّل رسوم التحويل وقنوات الإرسال، وتابع الالتزامات الشهرية والأهداف مع تثبيت سعر الصرف التاريخي لكل عملية.",
+        f6Title: "نسخ احتياطي وتصدير",
+        f6Desc: "صدّر بياناتك بصيغة JSON للنسخ الاحتياطي أو CSV لبرامج الجداول، واطبع تقريراً شهرياً أنيقاً بصيغة PDF.",
+        priceKicker: "تسعير واضح وبسيط",
+        priceHeading: "ادفع مرة واحدة، وامتلك الأداة مدى الحياة",
+        priceSub: "لا رسوم شهرية، لا تجديد تلقائي، وتسليم فوري للتحميل مباشرة بعد إتمام الطلب.",
+        priceBadge: "عرض الإطلاق — ترخيص مدى الحياة",
+        prodName: "أداة ميزانية المغترب متعددة العملات (الإصدار 5)",
+        priceSubNote: "دفعة واحدة فقط • قد تُطبق ضرائب القيمة المضافة حسب بلد المشتري عند الدفع",
+        inc1: "ملف الأداة المستقل الكامل (simplekit-expat-budget.html)",
+        inc2: "أكثر من 160 عملة عالمية + محرك السعر الرسمي والمحلي",
+        inc3: "واجهة ثلاثية اللغات: العربية والإنجليزية والفرنسية",
+        inc4: "دليل بدء سريع ثنائي اللغة (Quick-Start Guide)",
+        inc5: "دعم فني عبر البريد الإلكتروني لضمان التشغيل السلس",
+        priceCta: "اطلب نسختك الآن",
+        customTitle: "تخصيص أداة لمشروعك؟",
+        customDesc: "نبني ونخصّص أدوات ويب مستقلة للمشاريع الصغيرة والعيادات والمتاجر لتنظيم الإيرادات والمصروفات وتوزيع نسب الشركاء باسم علامتك التجارية.",
+        custom1: "تخصيص الشعار والألوان واللغات حسب مشروعك",
+        custom2: "حسابات تلقائية ومؤشرات أداء واضحة",
+        custom3: "ملف مستقل يعمل بدون إنترنت وبلا اشتراكات",
+        customBtn: "تواصل معنا لطلب عرض سعر",
+        polKicker: "الشفافية والسياسات الرسمية",
+        polHeading: "سياسات الاستخدام، الخصوصية، الاسترداد والتواصل",
+        polSub: "كل المعلومات القانونية والتنظيمية واضحة في مكان واحد لخدمة العملاء ومراجعي بوابات الدفع.",
+        privTitle: "سياسة الخصوصية",
+        privP1: "تم تصميم أدوات SimpleKit لتعمل محلياً بالكامل داخل متصفح المستخدم باستخدام مساحة التخزين المحلية (LocalStorage). جميع الأرقام والميزانيات التي تُدخلها تبقى على جهازك فقط ولا يتم إرسالها إلى أي خادم خاص بنا.",
+        privL1: "لا نطلب الوصول إلى الحسابات البنكية ولا نخزن بيانات البطاقات الائتمانية.",
+        privL2: "تحديث أسعار الصرف اختياري تماماً ولا يعمل إلا عند طلب المستخدم أثناء اتصاله بالإنترنت.",
+        privL3: "لا نستخدم ملفات تعريف ارتباط للتتبع الإعلاني على هذه الصفحة، ولا نبيع بيانات العملاء لأي طرف ثالث.",
+        termsTitle: "شروط الاستخدام",
+        termsP1: "بشرائك أي منتج من SimpleKit تحصل على ترخيص استخدام شخصي دائم غير قابل لإعادة البيع أو إعادة التوزيع أو النشر العام كمنتج منافس.",
+        termsL1: "الأداة مخصصة للتنظيم الشخصي وإدارة الميزانيات، ولا تُعد استشارة مالية أو استثمارية أو ضريبية أو محاسبية قانونية.",
+        termsL2: "يتحمل المستخدم مسؤولية حفظ نسخ احتياطية دورية من بياناته باستخدام ميزة التصدير (JSON / CSV).",
+        termsL3: "يُسمح باستخدام النسخة على أجهزتك الشخصية (الهاتف والكمبيوتر) بدون قيود اشتراك.",
+        refTitle: "سياسة الاسترداد",
+        refP1: "نلتزم بتقديم تجربة رقمية موثوقة وواضحة. نظراً لطبيعة المنتجات الرقمية القابلة للتحميل الفوري، نمنحك ضمان استرداد خلال 14 يوماً من تاريخ الشراء في حال واجهت خللاً تقنياً يمنع تشغيل الأداة على جهازك ولم نتمكن من حله عبر الدعم الفني.",
+        refL1: "لطلب الدعم أو الاسترداد، راسلنا على البريد الرسمي أدناه مرفقاً برقم الطلب ووصف المشكلة.",
+        refL2: "لا يشمل الاسترداد حالات سوء الاستخدام أو طلب إعادة التوزيع، وتتم مراجعة كل طلب بعدل وسرعة.",
+        contTitle: "الدعم الفني والتواصل",
+        contP1: "فريق SimpleKit متاح لمساعدتك في التشغيل، أو الاستفسار عن التراخيص، أو طلب أداة مخصصة لمشروعك. عادةً نرد خلال 24–48 ساعة عمل.",
+        copyBtn: "نسخ البريد",
+        sendEmailBtn: "إرسال رسالة إلكترونية",
+        footNote: "أدوات ويب تفاعلية مستقلة بدون اشتراك",
+        copied: "تم نسخ البريد الإلكتروني بنجاح",
+        modeWordOfficial: "رسمي",
+        modeWordLocal: "محلي"
+      },
+      en: {
+        dir: "ltr",
+        navFeatures: "Features",
+        navPricing: "Pricing",
+        navPolicies: "Policies",
+        navContact: "Contact",
+        eyebrow: "Standalone Interactive Web Tools • One-Time Purchase",
+        heroTitle: "Track Your Budget & Business <span>Offline</span> — Zero Subscriptions",
+        heroLead: "SimpleKit builds standalone single-file HTML/CSS/JavaScript micro-tools for personal productivity and everyday budgeting. Everything runs 100% locally in your browser with full privacy—featuring 160+ currencies and a dual exchange-rate engine.",
+        heroCtaPrimary: "Get Expat Budget Tool — $15",
+        heroCtaSecondary: "Policies & Guarantee",
+        trust1: "Works 100% offline",
+        trust2: "No bank linking or accounts",
+        trust3: "Arabic • English • French",
+        demoTitle: "Live Interactive Preview — Expat Budget Tool",
+        demoBadge: "Demo",
+        modeOfficial: "Official Rate",
+        modeLocal: "Local Market Rate",
+        balLabel: "Estimated Net Balance (Sample)",
+        statInc: "Income",
+        statExp: "Expenses",
+        statRem: "Remittance",
+        demoNote: "Illustrative sample figures only • Full version supports 160+ global currencies",
+        featKicker: "Built for Expats & Small Teams",
+        featHeading: "Everything you need to stay organized with total privacy",
+        featSub: "Designed to replace clunky spreadsheets and subscription budgeting apps that store your personal records on remote servers.",
+        f1Title: "160+ Global Currencies",
+        f1Desc: "Instant search by name or ISO code, accurate decimal handling, and optional online official rate updates.",
+        f2Title: "Dual Rate Engine",
+        f2Desc: "Switch instantaneously between official and local market exchange rates to reflect real everyday purchasing power.",
+        f3Title: "Offline-First Architecture",
+        f3Desc: "A lightweight single HTML file that opens directly on mobile or desktop with no login, cloud lock-in, or monthly fees.",
+        f4Title: "Private by Design",
+        f4Desc: "All records live exclusively inside your browser's LocalStorage. Zero bank connectivity, zero ads, and zero data tracking.",
+        f5Title: "Remittances & Commitments",
+        f5Desc: "Track transfers, fees, savings goals, and fixed monthly bills while locking historical exchange rates per entry.",
+        f6Title: "Backup & Export",
+        f6Desc: "Export clean JSON backups or CSV spreadsheets anytime, plus print-ready monthly PDF reports.",
+        priceKicker: "Simple One-Time Pricing",
+        priceHeading: "Pay once, own the tool forever",
+        priceSub: "No monthly billing, no auto-renewal, and instant file delivery after purchase.",
+        priceBadge: "Launch Offer — Lifetime License",
+        prodName: "Expat Multi-Currency Budget Tool (Version 5)",
+        priceSubNote: "One-time payment • Applicable local taxes may be calculated at checkout",
+        inc1: "Complete standalone web app file (simplekit-expat-budget.html)",
+        inc2: "160+ global currencies + Official vs. Local exchange-rate engine",
+        inc3: "Full multilingual UI: Arabic, English, and French",
+        inc4: "Bilingual Quick-Start Guide for fast setup",
+        inc5: "Direct email support for smooth onboarding",
+        priceCta: "Get Your Copy Now",
+        customTitle: "Need a Custom Tool for Your Business?",
+        customDesc: "We design tailored standalone web tools for small businesses, clinics, and independent shops to track revenue, expenses, and partner shares under your brand.",
+        custom1: "Custom logo, colors, and language setup",
+        custom2: "Automated calculations and clear dashboards",
+        custom3: "Single offline file with zero recurring SaaS fees",
+        customBtn: "Contact Us for a Quote",
+        polKicker: "Transparency & Compliance",
+        polHeading: "Privacy Policy, Terms, Refunds & Support",
+        polSub: "Clear legal and operational policies for our customers and payment platform reviewers.",
+        privTitle: "Privacy Policy",
+        privP1: "SimpleKit tools run 100% locally in the user's browser using LocalStorage. We do not operate a backend database for your personal entries, and your budgets never leave your device.",
+        privL1: "We do not connect to bank accounts, process funds, or store payment card details.",
+        privL2: "Online exchange-rate refresh is strictly opt-in and triggered only by the user.",
+        privL3: "This static landing page uses no advertising trackers and never sells user data.",
+        termsTitle: "Terms of Service",
+        termsP1: "Each purchase grants a perpetual personal license to use the downloaded tool on your own devices. Reselling, redistributing, or republishing the software as a competing product is prohibited.",
+        termsL1: "SimpleKit tools are strictly for personal organization and budgeting—they do not constitute financial, tax, investment, or legal advice.",
+        termsL2: "Users are responsible for keeping periodic backups using the built-in JSON/CSV export features.",
+        termsL3: "One-time licensing covers personal desktop and mobile browser usage with no recurring subscription.",
+        refTitle: "Refund Policy",
+        refP1: "Because our products are instantly downloadable digital software, refunds are covered under a 14-day technical guarantee if the tool fails to operate as described on a standard modern browser and our support team cannot resolve the issue.",
+        refL1: "To request technical assistance or a refund review, email our support address below with your order ID and issue details.",
+        refL2: "Abuse or unauthorized redistribution requests are excluded; all genuine support cases are handled promptly and fairly.",
+        contTitle: "Support & Contact",
+        contP1: "Questions about setup, licensing, or custom tools? Reach out directly—we typically respond within 24–48 business hours.",
+        copyBtn: "Copy Email",
+        sendEmailBtn: "Send Email",
+        footNote: "Independent offline-first productivity tools",
+        copied: "Email copied to clipboard",
+        modeWordOfficial: "Official",
+        modeWordLocal: "Local"
+      },
+      fr: {
+        dir: "ltr",
+        navFeatures: "Fonctions",
+        navPricing: "Tarif",
+        navPolicies: "Politiques",
+        navContact: "Contact",
+        eyebrow: "Outils Web Autonomes • Paiement Unique",
+        heroTitle: "Gérez votre budget <span>hors ligne</span> — Sans abonnement",
+        heroLead: "SimpleKit conçoit des micro-outils web autonomes en un seul fichier HTML/JS fonctionnant localement dans votre navigateur pour une confidentialité totale. Plus de 160 devises et double moteur de taux inclus.",
+        heroCtaPrimary: "Obtenir l'outil — 15$",
+        heroCtaSecondary: "Politiques et garantie",
+        trust1: "Fonctionne 100% hors ligne",
+        trust2: "Aucune connexion bancaire",
+        trust3: "Arabe • Anglais • Français",
+        demoTitle: "Aperçu interactif — Budget Expatrié",
+        demoBadge: "Démo",
+        modeOfficial: "Taux officiel",
+        modeLocal: "Taux local (marché)",
+        balLabel: "Solde net estimé (Exemple)",
+        statInc: "Revenus",
+        statExp: "Dépenses",
+        statRem: "Transferts",
+        demoNote: "Données d'exemple uniquement • La version complète gère plus de 160 devises",
+        featKicker: "Conçu pour les expatriés et indépendants",
+        featHeading: "Tout pour organiser vos finances en toute confidentialité",
+        featSub: "Remplacez les tableurs complexes et les applications à abonnement mensuel qui stockent vos données sur le cloud.",
+        f1Title: "160+ devises mondiales",
+        f1Desc: "Recherche instantanée par nom ou code ISO, gestion précise des décimales et mise à jour en ligne facultative.",
+        f2Title: "Double taux de change",
+        f2Desc: "Basculez entre le taux officiel et le taux local du marché pour suivre votre pouvoir d'achat réel.",
+        f3Title: "Architecture hors ligne",
+        f3Desc: "Un fichier HTML léger qui s'ouvre sur mobile ou ordinateur sans compte, serveur ni frais mensuels.",
+        f4Title: "Confidentialité locale",
+        f4Desc: "Vos données restent exclusivement dans le navigateur (LocalStorage). Aucun accès bancaire ni suivi publicitaire.",
+        f5Title: "Transferts & échéances",
+        f5Desc: "Suivez frais d'envoi, objectifs et charges mensuelles avec taux de change historique figé par opération.",
+        f6Title: "Sauvegarde & export",
+        f6Desc: "Exportez vos données en JSON ou CSV et imprimez des rapports mensuels clairs en PDF.",
+        priceKicker: "Tarification simple",
+        priceHeading: "Payez une fois, utilisez-le à vie",
+        priceSub: "Aucun abonnement, aucun renouvellement automatique, livraison immédiate après achat.",
+        priceBadge: "Offre de lancement — Licence à vie",
+        prodName: "Outil Budget Expatrié Multi-Devises (Version 5)",
+        priceSubNote: "Paiement unique • Les taxes locales applicables peuvent être ajoutées au paiement",
+        inc1: "Fichier applicatif complet (simplekit-expat-budget.html)",
+        inc2: "Plus de 160 devises + moteur taux officiel / local",
+        inc3: "Interface en arabe, anglais et français",
+        inc4: "Guide de démarrage rapide bilingue",
+        inc5: "Support par e-mail pour une prise en main fluide",
+        priceCta: "Commander maintenant",
+        customTitle: "Besoin d'un outil sur mesure ?",
+        customDesc: "Nous créons des outils web autonomes pour petites entreprises, cliniques et boutiques afin de suivre recettes, dépenses et parts d'associés.",
+        custom1: "Logo, couleurs et langues personnalisés",
+        custom2: "Calculs automatiques et tableaux clairs",
+        custom3: "Fichier hors ligne sans frais récurrents",
+        customBtn: "Demander un devis",
+        polKicker: "Transparence et conformité",
+        polHeading: "Confidentialité, conditions, remboursements et support",
+        polSub: "Toutes nos politiques officielles réunies sur une page claire et accessible.",
+        privTitle: "Politique de confidentialité",
+        privP1: "Les outils SimpleKit fonctionnent entièrement en local dans le navigateur via LocalStorage. Vos données ne sont jamais transmises vers un serveur externe.",
+        privL1: "Aucun accès bancaire ni stockage de carte de paiement.",
+        privL2: "La mise à jour des taux en ligne est strictement optionnelle.",
+        privL3: "Cette page statique n'utilise aucun traceur publicitaire et ne vend aucune donnée.",
+        termsTitle: "Conditions d'utilisation",
+        termsP1: "L'achat accorde une licence personnelle perpétuelle. La revente, redistribution ou publication publique en tant que produit concurrent est interdite.",
+        termsL1: "Outil d'organisation personnelle uniquement : ne constitue pas un conseil financier, fiscal ou juridique.",
+        termsL2: "L'utilisateur est responsable de ses sauvegardes régulières via l'export JSON/CSV.",
+        termsL3: "Utilisation autorisée sur vos appareils personnels sans abonnement.",
+        refTitle: "Politique de remboursement",
+        refP1: "En raison du téléchargement immédiat, un remboursement est garanti sous 14 jours si l'outil ne fonctionne pas comme décrit sur un navigateur moderne et que le support ne peut résoudre le problème.",
+        refL1: "Contactez l'adresse ci-dessous avec votre numéro de commande et la description du souci.",
+        refL2: "Les cas d'abus ou de redistribution non autorisée sont exclus.",
+        contTitle: "Support et contact",
+        contP1: "Pour toute question ou demande de personnalisation, écrivez-nous. Réponse habituelle sous 24 à 48h ouvrées.",
+        copyBtn: "Copier l'e-mail",
+        sendEmailBtn: "Envoyer un e-mail",
+        footNote: "Outils de productivité autonomes hors ligne",
+        copied: "Adresse e-mail copiée",
+        modeWordOfficial: "Officiel",
+        modeWordLocal: "Local"
+      }
+    };
+
+    let currentLang = "ar";
+    let currentCur = "USD";
+    let currentMode = "official";
+
+    function formatMoney(amount, cur, decimals) {
+      const num = new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: decimals,
+        minimumFractionDigits: decimals
+      }).format(amount);
+      return (SYMBOLS[cur] || cur + " ") + num;
+    }
+
+    function updateDemo() {
+      const rate = DEMO_RATES[currentMode][currentCur];
+      const decBal = (currentCur === "TRY" || currentCur === "EGP") ? 0 : 2;
+      document.getElementById("demoBalance").textContent = formatMoney(DEMO_BASE.balance * rate, currentCur, decBal);
+      document.getElementById("demoIncome").textContent = formatMoney(DEMO_BASE.income * rate, currentCur, 0);
+      document.getElementById("demoExpense").textContent = formatMoney(DEMO_BASE.expense * rate, currentCur, 0);
+      document.getElementById("demoRemit").textContent = formatMoney(DEMO_BASE.remit * rate, currentCur, 0);
+      const t = I18N[currentLang];
+      const mLabel = currentMode === "official" ? t.modeWordOfficial : t.modeWordLocal;
+      document.getElementById("demoRate").textContent = "1 USD = " + rate.toFixed(currentCur === "SAR" || currentCur === "EUR" ? 2 : 1) + " " + currentCur + " (" + mLabel + ")";
+    }
+
+    function applyLang(lang) {
+      if (!I18N[lang]) lang = "ar";
+      currentLang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key] !== undefined) el.innerHTML = t[key];
+      });
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+      });
+      updateDemo();
+    }
+
+    function handleBuyClick() {
+      if (SITE_CONFIG.checkoutUrl) {
+        window.open(SITE_CONFIG.checkoutUrl, "_blank", "noopener,noreferrer");
+      } else {
+        document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function copyEmail() {
+      const email = SITE_CONFIG.email;
+      const done = () => showToast(I18N[currentLang].copied);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(email).then(done).catch(() => fallbackCopy(email, done));
+      } else {
+        fallbackCopy(email, done);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    // Bind events
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLang(btn.getAttribute("data-lang")));
+    });
+    document.querySelectorAll(".cur-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentCur = btn.getAttribute("data-cur");
+        document.querySelectorAll(".cur-btn").forEach(b => b.classList.toggle("active", b === btn));
+        updateDemo();
+      });
+    });
+    document.querySelectorAll(".rate-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentMode = btn.getAttribute("data-mode");
+        document.querySelectorAll(".rate-btn").forEach(b => b.classList.toggle("active", b === btn));
+        updateDemo();
+      });
+    });
+    document.getElementById("heroBuyBtn").addEventListener("click", handleBuyClick);
+    document.getElementById("priceBuyBtn").addEventListener("click", handleBuyClick);
+    document.getElementById("copyEmailBtn").addEventListener("click", copyEmail);
+    document.getElementById("emailText").textContent = SITE_CONFIG.email;
+    document.getElementById("mailtoBtn").href = "mailto:" + SITE_CONFIG.email + "?subject=SimpleKit%20Inquiry";
+
+    // Auto-detect ?lang=en or ?lang=fr (for Polar.sh reviewers)
+    try {
+      const paramLang = new URLSearchParams(window.location.search).get("lang");
+      if (paramLang && I18N[paramLang]) currentLang = paramLang;
+    } catch (e) {}
+    applyLang(currentLang);
+  </script>
+</body>
+</html>
